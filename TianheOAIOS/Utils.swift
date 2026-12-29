@@ -129,7 +129,7 @@ enum OAUtils {
             throw NSError(domain: "OA", code: -6, userInfo: [NSLocalizedDescriptionKey: "无法创建 RSA 公钥"])
         }
         let plainData = Data(plain.utf8)
-        guard let cipher = SecKeyEncrypt(key, .rsaEncryptionPKCS1, plainData as CFData, plainData.count, &err) else {
+        guard let cipher = SecKeyCreateEncryptedData(key, .rsaEncryptionPKCS1, plainData as CFData, &err) else {
             throw NSError(domain: "OA", code: -7, userInfo: [NSLocalizedDescriptionKey: "RSA 加密失败"])
         }
         return (cipher as Data).base64EncodedString()
