@@ -308,6 +308,7 @@ extension MainViewController: WKNavigationDelegate {
 // MARK: - WKUIDelegate
 
 extension MainViewController: WKUIDelegate {
+    @available(iOS 18.4, *)
     func webView(_ webView: WKWebView,
                  runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo,
