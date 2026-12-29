@@ -116,17 +116,17 @@ final class OaApi {
         let readOnly = OAUtils.str(item, "readOnly")
         let partUrl = OAUtils.str(item, "url")
 
-        let page: String
+        var page: String
         if !partUrl.isEmpty {
             var p = partUrl
             while p.hasPrefix("../") { p = String(p.dropFirst(3)) }
             while p.hasPrefix("/") { p = String(p.dropFirst()) }
             page = OaApi.base(server) + p
-            if !page.hasSuffix(".html") { page = base + "workFlow/form.html" }
+            if !page.hasSuffix(".html") { page = OaApi.base(server) + "workFlow/form.html" }
         } else if appOValue.count == 32 {
-            page = base + "JForm/form.html"
+            page = OaApi.base(server) + "JForm/form.html"
         } else {
-            page = base + "workFlow/form.html"
+            page = OaApi.base(server) + "workFlow/form.html"
         }
         let para = "?newpage=1&newWebView=1&hideShare=1&doType=1"
             + "&fr=do&appid=" + OAUtils.urlEncode(appID)
