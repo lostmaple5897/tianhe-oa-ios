@@ -121,7 +121,7 @@ final class OaApi {
             var p = partUrl
             while p.hasPrefix("../") { p = String(p.dropFirst(3)) }
             while p.hasPrefix("/") { p = String(p.dropFirst()) }
-            page = base(server) + p
+            page = OaApi.base(server) + p
             if !page.hasSuffix(".html") { page = base + "workFlow/form.html" }
         } else if appOValue.count == 32 {
             page = base + "JForm/form.html"
