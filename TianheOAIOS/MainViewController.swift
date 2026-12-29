@@ -3,49 +3,49 @@ import WebKit
 import ObjectiveC
 
 final class MainViewController: UIViewController, WebBridgeHost {
-    private enum Tab: Int { case approval = 0, start, query, me }
-    private let prefs = Prefs.shared
-    private let bridge = WebBridge()
+    enum Tab: Int { case approval = 0, start, query, me }
+    let prefs = Prefs.shared
+    let bridge = WebBridge()
 
-    private var webView: WKWebView!
-    private var progressView = UIProgressView(progressViewStyle: .default)
-    private var errorView: UIView!
-    private var meView: UIView!
-    private var notifyDot = UIView()
-    private var badgeLabel = UILabel()
-    private var tabButtons: [UIButton] = []
-    private var tabLabels: [UILabel] = []
-    private var meNameLabel = UILabel()
-    private var meServerLabel = UILabel()
-    private var currentTab: Tab = .approval
-    private var readonlyDetail = false
-    private var loginRedirectRetries = 0
-    private var lastTabClick: Date = .distantPast
-    private var lastBackTap: Date = .distantPast
-    private var userNameFetched = false
-    private var pendingUpload: PendingUpload?
-    private var pickerCoordinator: DocumentPickerCoordinator?
-    private var webViewURLObserver: NSKeyValueObservation?
+    var webView: WKWebView!
+    var progressView = UIProgressView(progressViewStyle: .default)
+    var errorView: UIView!
+    var meView: UIView!
+    var notifyDot = UIView()
+    var badgeLabel = UILabel()
+    var tabButtons: [UIButton] = []
+    var tabLabels: [UILabel] = []
+    var meNameLabel = UILabel()
+    var meServerLabel = UILabel()
+    var currentTab: Tab = .approval
+    var readonlyDetail = false
+    var loginRedirectRetries = 0
+    var lastTabClick: Date = .distantPast
+    var lastBackTap: Date = .distantPast
+    var userNameFetched = false
+    var pendingUpload: PendingUpload?
+    var pickerCoordinator: DocumentPickerCoordinator?
+    var webViewURLObserver: NSKeyValueObservation?
 
-    private var jsFormCleaner = ""
-    private var jsReadonlyGuard = ""
-    private var jsUiSkin = ""
-    private var jsUiDetailSkin = ""
-    private var jsDefaultTitleCleaner = ""
+    var jsFormCleaner = ""
+    var jsReadonlyGuard = ""
+    var jsUiSkin = ""
+    var jsUiDetailSkin = ""
+    var jsDefaultTitleCleaner = ""
 
-    private let perfCSS = """
+    let perfCSS = """
     (function(){if(document.getElementById('th_perf_css'))return;
     var s=document.createElement('style');s.id='th_perf_css';
     s.textContent='*{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}html,body{-webkit-overflow-scrolling:touch}';
     (document.head||document.documentElement).appendChild(s);})();
     """
 
-    private var queryPageURL: URL {
+    var queryPageURL: URL {
         Bundle.main.url(forResource: "flow_query", withExtension: "html")
             ?? Bundle.main.url(forResource: "flow_query", withExtension: "html", subdirectory: "Resources")!
     }
 
-    private var resourcesDirURL: URL {
+    var resourcesDirURL: URL {
         queryPageURL.deletingLastPathComponent()
     }
 
@@ -69,11 +69,11 @@ final class MainViewController: UIViewController, WebBridgeHost {
 
     deinit {
         webViewURLObserver?.invalidate()
-        bridge.userContentController.removeScriptMessageHandler(forName: "OAQuery")
+        webView?.configuration.userContentController.removeScriptMessageHandler(forName: "OAQuery")
         NotificationCenter.default.removeObserver(self)
     }
 
-    private func loadAssets() {
+    func loadAssets() {
         func read(_ name: String) -> String {
             let url = Bundle.main.url(forResource: name, withExtension: "js")
                 ?? Bundle.main.url(forResource: name, withExtension: "js", subdirectory: "Resources")
@@ -87,7 +87,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         jsDefaultTitleCleaner = read("default_title_cleaner")
     }
 
-    private func setupTopBar() {
+    func setupTopBar() {
         let bar = UIView()
         bar.backgroundColor = UIColor(hex: 0x0B2E6F)
         view.addSubview(bar)
@@ -148,15 +148,14 @@ final class MainViewController: UIViewController, WebBridgeHost {
         ])
     }
 
-    private func setupWebView() {
+    func setupWebView() {
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptEnabled = true
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
         config.applicationNameForUserAgent = "THXF_OA_iOS/1.0"
         config.userContentController.add(bridge, name: "OAQuery")
         config.userContentController.addUserScript(
-            WKUserScript(source: WebBridge.shimJS, injectionTime: .atDocumentStart, forMainFrameOnly: true),
-            in: .pageWorld
+            WKUserScript(source: WebBridge.shimJS, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -189,7 +188,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         ])
     }
 
-    private func setupErrorView() {
+    func setupErrorView() {
         errorView = UIView()
         errorView.backgroundColor = UIColor(hex: 0xF3F6FB)
         errorView.isHidden = true
@@ -223,7 +222,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         ])
     }
 
-    private func setupMeView() {
+    func setupMeView() {
         meView = UIView()
         meView.backgroundColor = UIColor(hex: 0xF3F6FB)
         meView.isHidden = true
@@ -286,7 +285,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         ])
     }
 
-    private func meRow(_ title: String, icon: String, danger: Bool = false, action: @escaping () -> Void) -> UIView {
+    func meRow(_ title: String, icon: String, danger: Bool = false, action: @escaping () -> Void) -> UIView {
         let cell = UIButton(type: .system)
         cell.backgroundColor = .white
         cell.layer.cornerRadius = 10
@@ -322,7 +321,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         return cell
     }
 
-    private func setupTabBar() {
+    func setupTabBar() {
         let bar = UIView()
         bar.backgroundColor = .white
         view.addSubview(bar)
@@ -394,7 +393,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func registerNotifications() {
+    func registerNotifications() {
         NotificationCenter.default.addObserver(self, selector: #selector(onCountChanged(_:)),
                                                name: NotifyService.countChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(onAuthExpired),
@@ -403,14 +402,14 @@ final class MainViewController: UIViewController, WebBridgeHost {
                                                name: NotifyService.openApprovalURL, object: nil)
     }
 
-    @objc private func onCountChanged(_ note: Notification) {
+    @objc func onCountChanged(_ note: Notification) {
         let count = (note.userInfo?["count"] as? Int) ?? prefs.lastApprovalCount
         updateBadge(count)
     }
 
-    @objc private func onAuthExpired() { goLogin() }
+    @objc func onAuthExpired() { goLogin() }
 
-    @objc private func onOpenURL(_ note: Notification) {
+    @objc func onOpenURL(_ note: Notification) {
         guard let url = note.userInfo?["url"] as? String, !url.isEmpty else { return }
         readonlyDetail = false
         meView.isHidden = true
@@ -418,18 +417,18 @@ final class MainViewController: UIViewController, WebBridgeHost {
         loadWithToken(url)
     }
 
-    private func updateBadge(_ count: Int) {
+    func updateBadge(_ count: Int) {
         badgeLabel.isHidden = count <= 0
         badgeLabel.text = count > 99 ? "99+" : (count > 0 ? String(count) : "")
     }
 
-    private func refreshNotifyDot() {
+    func refreshNotifyDot() {
         notifyDot.isHidden = !prefs.hasUnreadNotify
     }
 
     // MARK: - Tabs & loading
 
-    private func tabURL(_ tab: Tab) -> String {
+    func tabURL(_ tab: Tab) -> String {
         let base = OaApi.base(prefs.server) + "OAPlus/view/"
         switch tab {
         case .approval: return base + "workFlow/myWaitApproval.html?title=待我审批"
@@ -439,7 +438,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    @objc private func tabTapped(_ sender: UIButton) {
+    @objc func tabTapped(_ sender: UIButton) {
         let now = Date()
         if now.timeIntervalSince(lastTabClick) < 0.35 { return }
         lastTabClick = now
@@ -447,7 +446,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         switchTab(tab)
     }
 
-    private func selectTabVisual(_ tab: Tab) {
+    func selectTabVisual(_ tab: Tab) {
         for (i, btn) in tabButtons.enumerated() {
             let on = i == tab.rawValue
             btn.tintColor = on ? UIColor(hex: 0x165DFF) : UIColor(hex: 0x71839B)
@@ -456,7 +455,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func switchTab(_ tab: Tab) {
+    func switchTab(_ tab: Tab) {
         currentTab = tab
         readonlyDetail = false
         errorView.isHidden = true
@@ -473,7 +472,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         if tab == .approval { NotifyService.shared.pollOnceAsync() }
     }
 
-    private func refreshMe() {
+    func refreshMe() {
         let name = prefs.userName
         let user = prefs.user
         meNameLabel.text = !name.isEmpty ? name : (user.isEmpty ? "当前用户" : user)
@@ -512,7 +511,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         eval(js)
     }
 
-    private func eval(_ js: String) {
+    func eval(_ js: String) {
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
@@ -529,7 +528,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func retryLoginRedirect() {
+    func retryLoginRedirect() {
         if loginRedirectRetries < 2 {
             loginRedirectRetries += 1
             injectToken(prefs.token)
@@ -540,7 +539,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func shouldApplyUiSkin(_ url: String) -> Bool {
+    func shouldApplyUiSkin(_ url: String) -> Bool {
         if readonlyDetail { return false }
         var path = url.lowercased()
         if let q = path.firstIndex(of: "?") { path = String(path[..<q]) }
@@ -549,11 +548,11 @@ final class MainViewController: UIViewController, WebBridgeHost {
             || path.hasSuffix("/workflow/index.html")
     }
 
-    private func shouldApplyDetailSkin(_ url: String) -> Bool {
+    func shouldApplyDetailSkin(_ url: String) -> Bool {
         !readonlyDetail && (url.lowercased().hasPrefix("http://") || url.lowercased().hasPrefix("https://"))
     }
 
-    private func onPageFinished(_ url: String) {
+    func onPageFinished(_ url: String) {
         let u = url.lowercased()
         if u.contains("signin.html") || u.contains("oapluslogin.html") {
             retryLoginRedirect()
@@ -579,7 +578,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func handleNavigationURL(_ url: String) -> Bool {
+    func handleNavigationURL(_ url: String) -> Bool {
         if url.hasPrefix("tel:") || url.hasPrefix("sms:") || url.hasPrefix("mailto:"),
            let u = URL(string: url) {
             UIApplication.shared.open(u, options: [:], completionHandler: nil)
@@ -621,7 +620,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func clearWebCache() {
+    func clearWebCache() {
         let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache,
                                   WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeCookies,
                                   WKWebsiteDataTypeSessionStorage]
@@ -631,13 +630,13 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func logoutNow() {
+    func logoutNow() {
         NotifyService.shared.cancelAll()
         prefs.clearLogin()
         goLogin()
     }
 
-    private func goLogin() {
+    func goLogin() {
         prefs.clearLogin()
         let login = LoginViewController()
         login.modalPresentationStyle = .fullScreen
@@ -650,7 +649,7 @@ final class MainViewController: UIViewController, WebBridgeHost {
         }
     }
 
-    private func verifyTokenAndStart() {
+    func verifyTokenAndStart() {
         let token = prefs.token
         if token.isEmpty { goLogin(); return }
         Task {
