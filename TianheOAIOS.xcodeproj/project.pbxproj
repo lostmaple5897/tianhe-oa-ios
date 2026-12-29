@@ -1,0 +1,328 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A30000000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* AppDelegate.swift */; };
+		A30000000000000000000002 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* SceneDelegate.swift */; };
+		A30000000000000000000003 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Utils.swift */; };
+		A30000000000000000000004 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Prefs.swift */; };
+		A30000000000000000000005 /* OaApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* OaApi.swift */; };
+		A30000000000000000000006 /* NotifyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* NotifyService.swift */; };
+		A30000000000000000000007 /* WebBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* WebBridge.swift */; };
+		A30000000000000000000008 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* LoginViewController.swift */; };
+		A30000000000000000000009 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* MainViewController.swift */; };
+		A3000000000000000000000A /* MainViewController+OA.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* MainViewController+OA.swift */; };
+		A3000000000000000000000B /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* SettingsViewController.swift */; };
+		A3000000000000000000000C /* NotificationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* NotificationsViewController.swift */; };
+		A50000000000000000000001 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000001 /* LaunchScreen.storyboard */; };
+		A50000000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000002 /* Assets.xcassets */; };
+		A50000000000000000000003 /* flow_query.html in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000003 /* flow_query.html */; };
+		A50000000000000000000004 /* ui_skin.js in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000004 /* ui_skin.js */; };
+		A50000000000000000000005 /* ui_detail_skin.js in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000005 /* ui_detail_skin.js */; };
+		A50000000000000000000006 /* form_cleaner.js in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000006 /* form_cleaner.js */; };
+		A50000000000000000000007 /* readonly_guard.js in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000007 /* readonly_guard.js */; };
+		A50000000000000000000008 /* default_title_cleaner.js in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000008 /* default_title_cleaner.js */; };
+		A50000000000000000000009 /* login_logo.png in Resources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000009 /* login_logo.png */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000030 /* TianheOAIOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TianheOAIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* Prefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prefs.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* OaApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OaApi.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* NotifyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifyService.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* WebBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebBridge.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewController.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* MainViewController+OA.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainViewController+OA.swift"; sourceTree = "<group>"; };
+		A2000000000000000000000B /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* NotificationsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViewController.swift; sourceTree = "<group>"; };
+		A40000000000000000000000 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A40000000000000000000001 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		A40000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A40000000000000000000003 /* flow_query.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = flow_query.html; sourceTree = "<group>"; };
+		A40000000000000000000004 /* ui_skin.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = ui_skin.js; sourceTree = "<group>"; };
+		A40000000000000000000005 /* ui_detail_skin.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = ui_detail_skin.js; sourceTree = "<group>"; };
+		A40000000000000000000006 /* form_cleaner.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = form_cleaner.js; sourceTree = "<group>"; };
+		A40000000000000000000007 /* readonly_guard.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = readonly_guard.js; sourceTree = "<group>"; };
+		A40000000000000000000008 /* default_title_cleaner.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = default_title_cleaner.js; sourceTree = "<group>"; };
+		A40000000000000000000009 /* login_logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = login_logo.png; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000004 /* TianheOAIOS */,
+				A10000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000030 /* TianheOAIOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000004 /* TianheOAIOS */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* AppDelegate.swift */,
+				A20000000000000000000002 /* SceneDelegate.swift */,
+				A20000000000000000000003 /* Utils.swift */,
+				A20000000000000000000004 /* Prefs.swift */,
+				A20000000000000000000005 /* OaApi.swift */,
+				A20000000000000000000006 /* NotifyService.swift */,
+				A20000000000000000000007 /* WebBridge.swift */,
+				A20000000000000000000008 /* LoginViewController.swift */,
+				A20000000000000000000009 /* MainViewController.swift */,
+				A2000000000000000000000A /* MainViewController+OA.swift */,
+				A2000000000000000000000B /* SettingsViewController.swift */,
+				A2000000000000000000000C /* NotificationsViewController.swift */,
+				A40000000000000000000000 /* Info.plist */,
+				A40000000000000000000001 /* LaunchScreen.storyboard */,
+				A40000000000000000000002 /* Assets.xcassets */,
+				A10000000000000000000005 /* Resources */,
+			);
+			path = TianheOAIOS;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000005 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A40000000000000000000003 /* flow_query.html */,
+				A40000000000000000000004 /* ui_skin.js */,
+				A40000000000000000000005 /* ui_detail_skin.js */,
+				A40000000000000000000006 /* form_cleaner.js */,
+				A40000000000000000000007 /* readonly_guard.js */,
+				A40000000000000000000008 /* default_title_cleaner.js */,
+				A40000000000000000000009 /* login_logo.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000010 /* TianheOAIOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000012 /* Build configuration list for PBXNativeTarget "TianheOAIOS" */;
+			buildPhases = (
+				A10000000000000000000020 /* Sources */,
+				A10000000000000000000021 /* Frameworks */,
+				A10000000000000000000022 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TianheOAIOS;
+			productName = TianheOAIOS;
+			productReference = A10000000000000000000030 /* TianheOAIOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					A10000000000000000000010 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = A10000000000000000000011 /* Build configuration list for PBXProject "TianheOAIOS" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A10000000000000000000002;
+			productRefGroup = A10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000010 /* TianheOAIOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A50000000000000000000001 /* LaunchScreen.storyboard in Resources */,
+				A50000000000000000000002 /* Assets.xcassets in Resources */,
+				A50000000000000000000003 /* flow_query.html in Resources */,
+				A50000000000000000000004 /* ui_skin.js in Resources */,
+				A50000000000000000000005 /* ui_detail_skin.js in Resources */,
+				A50000000000000000000006 /* form_cleaner.js in Resources */,
+				A50000000000000000000007 /* readonly_guard.js in Resources */,
+				A50000000000000000000008 /* default_title_cleaner.js in Resources */,
+				A50000000000000000000009 /* login_logo.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A30000000000000000000001 /* AppDelegate.swift in Sources */,
+				A30000000000000000000002 /* SceneDelegate.swift in Sources */,
+				A30000000000000000000003 /* Utils.swift in Sources */,
+				A30000000000000000000004 /* Prefs.swift in Sources */,
+				A30000000000000000000005 /* OaApi.swift in Sources */,
+				A30000000000000000000006 /* NotifyService.swift in Sources */,
+				A30000000000000000000007 /* WebBridge.swift in Sources */,
+				A30000000000000000000008 /* LoginViewController.swift in Sources */,
+				A30000000000000000000009 /* MainViewController.swift in Sources */,
+				A3000000000000000000000A /* MainViewController+OA.swift in Sources */,
+				A3000000000000000000000B /* SettingsViewController.swift in Sources */,
+				A3000000000000000000000C /* NotificationsViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A10000000000000000000015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TianheOAIOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdsthxf.oa.approval;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A10000000000000000000016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TianheOAIOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdsthxf.oa.approval;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000011 /* Build configuration list for PBXProject "TianheOAIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000013 /* Debug */,
+				A10000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000012 /* Build configuration list for PBXNativeTarget "TianheOAIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000015 /* Debug */,
+				A10000000000000000000016 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

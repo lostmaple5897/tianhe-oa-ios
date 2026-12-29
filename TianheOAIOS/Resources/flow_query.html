@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>流程监控查询</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { animation: none !important; transition: none !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html, body { -webkit-overflow-scrolling: touch; }
+html, body { margin: 0; padding: 0; background: #F3F6FB; color: #1B2A41;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; }
+.head { background: linear-gradient(135deg, #0B2E6F 0%, #165DFF 100%); color: #fff; padding: 16px 16px 18px; }
+.head-top { display: flex; align-items: center; justify-content: space-between; }
+.head-title { font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+.head-sub { font-size: 11px; opacity: .8; margin-top: 3px; }
+.readonly-tag { font-size: 11px; border: 1px solid rgba(255,255,255,.55); border-radius: 20px; padding: 3px 9px; opacity: .95; }
+.search-row { display: flex; align-items: center; background: #fff; border-radius: 10px; margin-top: 14px; padding: 0 8px 0 10px; height: 40px; }
+.clear-btn { border: 0; background: #edf2fb; color: #5b7092; font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 7px; margin-left: 6px; }
+.search-row input { flex: 1; min-width: 0; border: 0; outline: none; font-size: 14px; color: #1B2A41; background: transparent; }
+.search-row input::placeholder { color: #A0AEC0; }
+.filter-btn { border: 0; background: #EAF2FF; color: #165DFF; font-size: 13px; font-weight: 600;
+  border-radius: 7px; padding: 6px 11px; margin-left: 6px; white-space: nowrap; }
+.filter-btn.active { background: #165DFF; color: #fff; }
+.search-btn { border: 0; background: #165DFF; color: #fff; font-size: 13px; font-weight: 600;
+  border-radius: 7px; padding: 6px 13px; margin-left: 6px; white-space: nowrap; }
+.filter-bar { display: flex; background: #fff; border-bottom: 1px solid #E7EDF5; padding: 0 6px; }
+.filter-item { flex: 1; text-align: center; padding: 11px 0; font-size: 13px; color: #71839B; position: relative; }
+.filter-item.on { color: #165DFF; font-weight: 700; }
+.filter-item.on:after { content: ""; position: absolute; left: 26%; right: 26%; bottom: 0; height: 3px;
+  background: #165DFF; border-radius: 3px 3px 0 0; }
+.tip-bar { background: #EAF2FF; color: #165DFF; font-size: 11px; padding: 7px 16px; display: flex; justify-content: space-between; gap: 10px; }
+.tip-bar span:last-child { white-space: nowrap; }
+.list { padding: 10px 12px 6px; }
+.card { background: #fff; border-radius: 12px; padding: 13px 14px; margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(11,46,111,.05); border: 1px solid #EDF2F9; }
+.card:active { background: #F8FAFF; }
+.card-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: #1B2A41; display: flex; align-items: flex-start; }
+.card-title span { flex: 1; }
+.chev { color: #B5C4D8; font-size: 18px; margin-left: 8px; line-height: 1.2; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 9px; font-size: 12px; color: #71839B; }
+.card-meta b { color: #465873; font-weight: 500; }
+.card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10px;
+  padding-top: 9px; border-top: 1px dashed #E7EDF5; }
+.node { font-size: 12px; color: #165DFF; background: #EAF2FF; border-radius: 6px; padding: 3px 8px; font-weight: 600; }
+.pill { font-size: 11px; border-radius: 20px; padding: 3px 9px; font-weight: 600; }
+.pill.run { background: #E8F7F0; color: #0E9F6E; }
+.pill.end { background: #EEF2F7; color: #667085; }
+.pill.pause { background: #FFF4E5; color: #D97706; }
+.state-box { text-align: center; padding: 46px 28px; color: #71839B; }
+.state-icon { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center; font-size: 32px; background: #EAF2FF; color: #165DFF; }
+.state-icon.no { background: #FFF1F0; color: #F04438; }
+.state-title { font-size: 16px; font-weight: 700; color: #1B2A41; margin-bottom: 8px; }
+#noPerm .state-title { margin-bottom: 0; }
+.state-desc { font-size: 13px; line-height: 1.7; }
+.state-btn { margin-top: 22px; border: 0; background: #165DFF; color: #fff; font-size: 14px; font-weight: 600;
+  border-radius: 9px; padding: 10px 26px; }
+.more-wrap { padding: 4px 12px 24px; }
+.more-btn { display: block; width: 100%; border: 0; background: #fff; color: #165DFF; font-size: 14px; font-weight: 600;
+  border-radius: 10px; padding: 12px; box-shadow: 0 2px 8px rgba(11,46,111,.05); }
+.more-btn:disabled { color: #98A7BC; }
+.more-btn.retry { color: #F04438; }
+.loading { text-align: center; padding: 24px; color: #71839B; font-size: 13px; }
+.mask { position: fixed; inset: 0; background: rgba(11,30,60,.48); display: none; z-index: 20; }
+.mask.show { display: block; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; top: 46px; background: #F3F6FB; border-radius: 16px 16px 0 0;
+  z-index: 21; transform: translateY(105%); transition: transform .22s ease; display: flex; flex-direction: column; }
+.sheet.show { transform: translateY(0); }
+.sheet-head { background: #fff; border-radius: 16px 16px 0 0; padding: 14px 16px;
+  border-bottom: 1px solid #E7EDF5; display: flex; align-items: center; }
+.sheet-head .t { flex: 1; font-size: 16px; font-weight: 700; }
+.sheet-close { border: 0; background: #F1F5FA; color: #5B6B82; border-radius: 50%; width: 30px; height: 30px; font-size: 17px; }
+.sheet-body { flex: 1; overflow-y: auto; padding: 12px; }
+.info-card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(11,46,111,.04); }
+.info-title { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.info-row { display: flex; margin-top: 10px; font-size: 13px; }
+.info-k { width: 78px; color: #71839B; flex-shrink: 0; }
+.info-v { flex: 1; color: #1B2A41; word-break: break-all; }
+.sec-title { font-size: 13px; font-weight: 700; color: #465873; margin: 14px 4px 8px; }
+.timeline { background: #fff; border-radius: 12px; padding: 14px 14px 6px; }
+.tl-item { position: relative; padding-left: 20px; padding-bottom: 16px; border-left: 2px solid #E1EAF7; margin-left: 5px; }
+.tl-item:last-child { border-left-color: transparent; }
+.tl-dot { position: absolute; left: -6px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #165DFF; border: 2px solid #fff; }
+.tl-item.done .tl-dot { background: #12B76A; }
+.tl-name { font-size: 13px; font-weight: 600; color: #1B2A41; }
+.tl-return-tag { color: #F04438; font-weight: 700; margin-left: 6px; }
+.tl-time { font-size: 11px; color: #98A7BC; margin-top: 2px; }
+.tl-idea { font-size: 12px; color: #5B6B82; margin-top: 4px; line-height: 1.5; background: #F7F9FC; border-radius: 6px; padding: 6px 8px; }
+.sheet-foot { background: #fff; border-top: 1px solid #E7EDF5; padding: 10px 14px; display: flex; gap: 10px; }
+.btn { flex: 1; border: 0; border-radius: 9px; padding: 11px 0; font-size: 14px; font-weight: 600; }
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-ghost { background: #EAF2FF; color: #165DFF; }
+.quick-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.quick { flex: 1; border: 1px solid #D6E4FB; background: #fff; color: #165DFF; border-radius: 9px;
+  padding: 9px 0; font-size: 13px; font-weight: 600; }
+.quick.on { background: #165DFF; color: #fff; border-color: #165DFF; }
+.date-card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(11,46,111,.04); }
+.date-row { display: flex; align-items: center; margin-bottom: 12px; }
+.date-row:last-of-type { margin-bottom: 0; }
+.date-k { width: 62px; font-size: 13px; color: #465873; font-weight: 600; }
+.date-row input[type=date] { flex: 1; border: 1px solid #DCE5F3; border-radius: 8px; padding: 8px 10px;
+  font-size: 14px; color: #1B2A41; background: #FAFCFF; outline: none; }
+.filter-note { font-size: 12px; color: #71839B; line-height: 1.7; margin: 12px 4px 0; }
+.filter-warn { color: #F04438; font-weight: 600; }
+.flow-node { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  border: 1px solid #E7EDF5; border-left: 4px solid #165DFF; }
+.flow-node-title { font-size: 14px; font-weight: 700; color: #1B2A41; display: flex; align-items: center; }
+.flow-node-idx { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center;
+  background: #165DFF; color: #fff; border-radius: 50%; font-size: 11px; margin-right: 8px; }
+.flow-node-body { margin-top: 8px; font-size: 12px; color: #465873; line-height: 1.75;
+  background: #F7F9FC; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+.flow-node-role { font-size: 12px; color: #71839B; margin-top: 6px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="head-top">
+    <div>
+      <div class="head-title">流程监控查询</div>
+      <div class="head-sub">全公司流程进度 · 发起人 · 当前节点</div>
+    </div>
+    <div class="readonly-tag">只读查看</div>
+  </div>
+  <div class="search-row">
+    <input id="kw" type="text" placeholder="搜索流程标题 / 发起人" />
+    <button class="clear-btn" id="btnClear">清空</button>
+    <button class="filter-btn" id="btnFilter">筛选</button>
+    <button class="search-btn" id="btnSearch">查询</button>
+  </div>
+</div>
+<div class="filter-bar">
+  <div class="filter-item on" data-st="">全部</div>
+  <div class="filter-item" data-st="0">办理中</div>
+  <div class="filter-item" data-st="1">已结束</div>
+  <div class="filter-item" data-st="flow">流程图</div>
+</div>
+<div class="tip-bar" id="tipBar"><span id="rangeTxt">近一周</span><span id="countTxt"></span></div>
+<div class="list" id="list"></div>
+<div class="more-wrap" id="moreWrap"><button class="more-btn" id="btnMore">加载更多</button></div>
+
+<div class="state-box hidden" id="noPerm">
+  <div class="state-icon no">&#128274;</div>
+  <div class="state-title">无权限访问</div>
+  <button class="state-btn" id="btnRecheck">重新检测权限</button>
+</div>
+<div class="state-box hidden" id="emptyBox">
+  <div class="state-icon">&#128269;</div>
+  <div class="state-title">没有符合条件的流程</div>
+  <div class="state-desc">可调整关键词、状态或时间范围后重试</div>
+</div>
+<div class="state-box hidden" id="errBox">
+  <div class="state-icon">&#9888;&#65039;</div>
+  <div class="state-title">暂时无法加载流程数据</div>
+  <div class="state-desc">请检查网络连接或稍后重试</div>
+  <button class="state-btn" id="btnRetryLoad">重新加载</button>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-head">
+    <div class="t">流程详情</div>
+    <button class="sheet-close" id="btnCloseSheet">&times;</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+  <div class="sheet-foot">
+    <button class="btn btn-ghost" id="btnCloseFoot">关闭</button>
+    <button class="btn btn-primary" id="btnOpenForm">查看原始表单（只读）</button>
+  </div>
+</div>
+
+<div class="mask" id="filterMask"></div>
+<div class="sheet" id="filterSheet">
+  <div class="sheet-head">
+    <div class="t">筛选时间范围</div>
+    <button class="sheet-close" id="btnCloseFilter">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div class="quick-row">
+      <button class="quick" data-q="7">近一周</button>
+      <button class="quick" data-q="3">近三天</button>
+      <button class="quick" data-q="1">今天</button>
+    </div>
+    <div class="date-card">
+      <div class="date-row"><div class="date-k">开始日期</div><input id="dateFrom" type="date" /></div>
+      <div class="date-row"><div class="date-k">结束日期</div><input id="dateTo" type="date" /></div>
+    </div>
+    <div class="filter-note" id="filterNote">单次最多查询 7 天（含起止日）；如需查看更早流程，可将起止日期整体前移。</div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn btn-ghost" id="btnResetFilter">重置近一周</button>
+    <button class="btn btn-primary" id="btnApplyFilter">确定筛选</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var bridge = window.OAQuery;
+  var seq = 0, callbacks = {}, busy = false;
+  var state = {
+    status: '', kw: '', page: 1, pageSize: 15,
+    from: '', to: '',
+    uid: '', uname: '', userCode: '', hasPower: false,
+    cur: null, rows: []
+  };
+  // 搜索缓存：按「状态 + 时间范围」缓存已拉取的流程，用于单框同时匹配标题与发起人
+  var cache = { key: '', rows: [], complete: false };
+
+  function api(path, body) {
+    return new Promise(function (resolve, reject) {
+      if (!bridge) { reject(new Error('桥接不可用')); return; }
+      var id = 'cb_' + (++seq);
+      callbacks[id] = function (text) {
+        delete callbacks[id];
+        try { resolve(JSON.parse(text)); } catch (e) { resolve({ raw: String(text == null ? '' : text) }); }
+      };
+      try { bridge.callApi(path, body || '', id); } catch (e) { reject(e); }
+    });
+  }
+  window.__oaQueryCb = function (id, text) {
+    var f = callbacks[id];
+    if (f) f(text);
+  };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/'/g, "''").replace(/[\r\n]/g, ' ');
+  }
+  function h(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtTime(v) {
+    if (!v) return '-';
+    return String(v).replace('T', ' ').substring(0, 16);
+  }
+  function ymd(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function parseYmd(s) {
+    var a = String(s).split('-');
+    return new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+  }
+  function addDays(s, n) {
+    var d = parseYmd(s);
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  }
+  function dayDiff(a, b) {
+    return Math.round((parseYmd(b) - parseYmd(a)) / 86400000);
+  }
+  var TODAY = ymd(new Date());
+  state.to = TODAY;
+  state.from = addDays(TODAY, -6);
+
+  function statusInfo(r) {
+    if (String(r.App_Over) === '1') return { cls: 'end', txt: '已结束' };
+    if (String(r.App_Pause) === '1' || String(r.App_Pause) === '2') return { cls: 'pause', txt: '已暂停' };
+    return { cls: 'run', txt: '办理中' };
+  }
+  function showState(id) {
+    ['noPerm', 'emptyBox', 'errBox'].forEach(function (x) {
+      document.getElementById(x).classList.toggle('hidden', x !== id);
+    });
+    document.getElementById('list').classList.toggle('hidden', !!id);
+    var flow = isFlowTab();
+    document.getElementById('tipBar').classList.toggle('hidden', !!id || flow);
+    document.getElementById('moreWrap').classList.toggle('hidden', !!id || flow);
+  }
+  function updateRangeText() {
+    var d = dayDiff(state.from, state.to) + 1;
+    var label = (state.from === addDays(TODAY, -6) && state.to === TODAY)
+      ? '近一周' : (d === 1 ? '当天' : ('近 ' + d + ' 天'));
+    document.getElementById('rangeTxt').textContent = label + ' · ' + state.from + ' 至 ' + state.to;
+  }
+  function setMore(text, disabled, isRetry) {
+    var b = document.getElementById('btnMore');
+    b.textContent = text;
+    b.disabled = !!disabled;
+    b.classList.toggle('retry', !!isRetry);
+  }
+
+  function procSql(p) {
+    return "exec pt_AppWorkFlowWatch_H5 "
+      + "@strWFStatus='" + esc(p.status) + "',"
+      + "@strStartMan='" + esc(p.startMan) + "',"
+      + "@intIsFlowOverTime='-1',"
+      + "@strTemplateTypeID='-1',"
+      + "@strTemplateID='-1',"
+      + "@strTitle='" + esc(p.title) + "',"
+      + "@strBginTimeL='" + esc(p.from) + "',@strBginTimeR='" + esc(p.to) + "',"
+      + "@strBLTimeL='',@strBLTimeR='',@strJSTimeL='',@strJSTimeR='',"
+      + "@strUserCode='" + esc(p.curUser) + "',"
+      + "@intPageNo=" + p.page + ",@intPageSize=" + p.pageSize + ","
+      + "@strStartDept='',@strCurDept='',"
+      + "@strUserCodeOper='" + esc(p.oper) + "'";
+  }
+  function procPara(p) {
+    return [
+      "@strWFStatus='" + esc(p.status) + "'",
+      "@strStartMan='" + esc(p.startMan) + "'",
+      "@intIsFlowOverTime='-1'",
+      "@strTemplateTypeID='-1'",
+      "@strTemplateID='-1'",
+      "@strTitle='" + esc(p.title) + "'",
+      "@strBginTimeL='" + esc(p.from) + "'",
+      "@strBginTimeR='" + esc(p.to) + "'",
+      "@strBLTimeL=''", "@strBLTimeR=''",
+      "@strJSTimeL=''", "@strJSTimeR=''",
+      "@strUserCode='" + esc(p.curUser) + "'",
+      "@intPageNo=" + p.page,
+      "@intPageSize=" + p.pageSize,
+      "@strStartDept=''", "@strCurDept=''",
+      "@strUserCodeOper='" + esc(p.oper) + "'"
+    ];
+  }
+
+  function normalize(arr) {
+    if (!Array.isArray(arr) || !arr.length) return arr;
+    if (arr[0].list && Array.isArray(arr[0].list)) {
+      return arr.map(function (part) {
+        var o = {};
+        (part.list || []).forEach(function (kv) { o[kv.colname] = kv.colvalue; });
+        return o;
+      });
+    }
+    return arr;
+  }
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    // SelectSqlH5 返回的 listInfo 是 JSON 字符串而非数组，需先解析
+    if (typeof v === 'string' && v.trim().charAt(0) === '[') {
+      try { var a = JSON.parse(v); return Array.isArray(a) ? a : null; } catch (e) { return null; }
+    }
+    return null;
+  }
+  function parseRows(res) {
+    if (!res) return null;
+    if (res.success !== undefined && res.success !== null
+      && res.success !== 1 && res.success !== '1') return null;
+    var cands = [res.listModel, res.listInfo];
+    if (res.data) cands.push(res.data.listModel, res.data.listInfo);
+    for (var i = 0; i < cands.length; i++) {
+      var a = asArray(cands[i]);
+      if (a) return normalize(a);
+    }
+    if (Array.isArray(res)) return normalize(res);
+    return null;
+  }
+
+  // 与 PC 端「能否打开流程监控页面」完全一致：
+  // PC 端流程监控权限码为 IOA_WorkFlowManage（Roles.RoleID=113，roleName=流程监控），
+  // 有效权限由存储过程 pt_Role2SearchUserRoles 计算（含用户与职务两条授权路径）。
+  // 手机端直接调用同一存储过程判定；仅在存储过程通路异常时才降级核对
+  // H5MenuDtl(MenuID=49) 与 Role2Object+Role2Role(IOA_WorkFlowManage)。
+  function hasFlowManage(rows) {
+    if (!rows || !rows.length) return false;
+    for (var i = 0; i < rows.length; i++) {
+      var role = String(rows[i].roleCode || rows[i].RoleCode || '').toUpperCase();
+      var rid = String(rows[i].RoleID || '');
+      if (role === 'IOA_WORKFLOWMANAGE' || rid === '113') return true;
+    }
+    return false;
+  }
+  async function ensurePermission() {
+    state.hasPower = false;
+    var login = bridge ? bridge.getLoginAccount() : '';
+    if (!login) return false;
+    // 优先按 LoginCode 精确匹配，避免与 UserID 交叉命中他人
+    var r = await api('api/Model/SelectSqlH5', JSON.stringify(
+      "select top 1 UserID,UserName from Users where LoginCode='" + esc(login) + "'"));
+    var rows = parseRows(r);
+    if (!(rows && rows.length)) {
+      r = await api('api/Model/SelectSqlH5', JSON.stringify(
+        "select top 1 UserID,UserName from Users where UserID='" + esc(login) + "'"));
+      rows = parseRows(r);
+    }
+    if (rows && rows.length) {
+      state.uid = rows[0].UserID || '';
+      state.uname = rows[0].UserName || '';
+    }
+    state.userCode = state.uid || login;
+
+    var ids = [];
+    if (state.userCode && ids.indexOf(state.userCode) < 0) ids.push(state.userCode);
+    if (login && ids.indexOf(login) < 0) ids.push(login);
+    for (var i = 0; i < ids.length; i++) {
+      var uid = esc(ids[i]);
+      var pr = await api('api/Model/ExecSqlReList', JSON.stringify(
+        "exec pt_Role2SearchUserRoles '" + uid + "'"));
+      var prows = parseRows(pr);
+      if (prows !== null) {
+        state.hasPower = hasFlowManage(prows);
+        return state.hasPower;
+      }
+    }
+    // 仅当权限计算存储过程通路异常时降级（默认拒绝）
+    for (var j = 0; j < ids.length; j++) {
+      var uid2 = esc(ids[j]);
+      var q1 = await api('api/Model/SelectSqlH5', JSON.stringify(
+        "select top 1 UserID from H5MenuDtl where H5MenuID=49 and UserID='" + uid2 + "'"));
+      var p1 = parseRows(q1);
+      if (p1 === null) continue;
+      if (p1.length > 0) { state.hasPower = true; return true; }
+      var q2 = await api('api/Model/SelectSqlH5', JSON.stringify(
+        "select top 1 o.ObjectValue from Role2Object o inner join Role2Role r on r.sn=o.sn "
+        + "where o.ObjectType='User' and o.ObjectValue='" + uid2
+        + "' and r.RoleCode='IOA_WorkFlowManage' and r.DelFlag=0"));
+      var p2 = parseRows(q2);
+      if (p2 === null) continue;
+      if (p2.length > 0) { state.hasPower = true; return true; }
+    }
+    return false;
+  }
+
+  function renderList(rows, append) {
+    var box = document.getElementById('list');
+    if (!append) { box.innerHTML = ''; state.rows = []; }
+    if (!rows || !rows.length) return;
+    showState(null);
+    state.rows = state.rows.concat(rows);
+    rows.forEach(function (r) {
+      var st = statusInfo(r);
+      var div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = '<div class="card-title"><span>' + h(r.AppO_Title || '（无标题）') + '</span><span class="chev">&#8250;</span></div>'
+        + '<div class="card-meta"><span>发起人 <b>' + h(r.UserName || '-') + '</b></span>'
+        + '<span>发起时间 <b>' + h(fmtTime(r.created_date)) + '</b></span></div>'
+        + '<div class="card-meta"><span>流程类型 <b>' + h(r.Name || '-') + '</b></span>'
+        + '<span>流程名称 <b>' + h(r.TEM_Name || '-') + '</b></span></div>'
+        + '<div class="card-bottom"><span class="node">当前节点：' + h(r.AppD_Name || '-') + '</span>'
+        + '<span class="pill ' + st.cls + '">' + st.txt + '</span></div>';
+      div.onclick = function () { openDetail(r); };
+      box.appendChild(div);
+    });
+    document.getElementById('countTxt').textContent = '已显示 ' + state.rows.length + ' 条';
+  }
+
+  async function fetchRows(p) {
+    var res = await api('api/Model/ExecSqlReList', JSON.stringify(procSql(p)));
+    var rows = parseRows(res);
+    if (rows === null) {
+      var pr = await api('api/Model/ExecProcReList', JSON.stringify({
+        procName: 'pt_AppWorkFlowWatch_H5',
+        procPara: procPara(p)
+      }));
+      rows = parseRows(pr);
+      if (rows !== null) res = pr;
+    }
+    return { rows: rows, res: res };
+  }
+
+  async function loadList(append) {
+    if (!state.hasPower) { showState('noPerm'); return; }
+    if (busy) return;
+    busy = true;
+    var prevPage = state.page;
+    if (!append) {
+      showState(null);
+      setMore('加载中…', true, false);
+      document.getElementById('list').innerHTML = '<div class="loading">正在加载流程…</div>';
+      document.getElementById('countTxt').textContent = '';
+      updateRangeText();
+    } else {
+      setMore('加载中…', true, false);
+    }
+    var p = {
+      status: state.status, title: '', startMan: '', curUser: '',
+      from: state.from, to: state.to,
+      page: state.page, pageSize: state.pageSize, oper: state.userCode
+    };
+    try {
+      var out = await fetchRows(p);
+      var rows = out.rows;
+      if (rows === null) {
+        if (!append) {
+          showState(out.res && out.res.auth === 1 ? 'noPerm' : 'errBox');
+        } else {
+          state.page = prevPage;
+          setMore('加载失败，点击重试', false, true);
+        }
+        return;
+      }
+      if (!rows.length) {
+        if (!append) {
+          showState('emptyBox');
+        } else {
+          state.page = prevPage;
+          setMore('已加载全部', true, false);
+        }
+        return;
+      }
+      renderList(rows, append);
+      if (rows.length >= state.pageSize) setMore('加载更多', false, false);
+      else setMore('已加载全部', true, false);
+    } catch (e) {
+      if (!append) {
+        showState('errBox');
+      } else {
+        state.page = prevPage;
+        setMore('加载失败，点击重试', false, true);
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  function cacheKey() {
+    return state.status + '|' + state.from + '|' + state.to;
+  }
+  function matchKeyword(r, q) {
+    var s = [r.AppO_Title, r.UserName, r.UserID, r.Name, r.TEM_Name, r.AppD_Name]
+      .join(' ').toLowerCase();
+    return s.indexOf(q) >= 0;
+  }
+  async function fetchAllForSearch() {
+    var key = cacheKey();
+    if (cache.key === key && cache.complete) return cache.rows;
+    cache = { key: key, rows: [], complete: false };
+    var page = 1, size = 50, maxPages = 20;
+    while (page <= maxPages) {
+      var p = {
+        status: state.status, title: '', startMan: '', curUser: '',
+        from: state.from, to: state.to,
+        page: page, pageSize: size, oper: state.userCode
+      };
+      var out = await fetchRows(p);
+      if (out.rows === null) throw new Error('load_failed');
+      cache.rows = cache.rows.concat(out.rows);
+      if (out.rows.length < size) break;
+      page++;
+    }
+    cache.complete = true;
+    return cache.rows;
+  }
+  async function searchAll() {
+    if (!state.hasPower) { showState('noPerm'); return; }
+    if (busy) return;
+    busy = true;
+    showState(null);
+    document.getElementById('list').innerHTML = '<div class="loading">正在搜索流程…</div>';
+    document.getElementById('countTxt').textContent = '';
+    document.getElementById('moreWrap').classList.add('hidden');
+    updateRangeText();
+    try {
+      var all = await fetchAllForSearch();
+      var q = state.kw.toLowerCase();
+      var hits = all.filter(function (r) { return matchKeyword(r, q); });
+      state.rows = [];
+      document.getElementById('list').innerHTML = '';
+      if (!hits.length) {
+        showState('emptyBox');
+      } else {
+        renderList(hits, false);
+        document.getElementById('moreWrap').classList.add('hidden');
+        document.getElementById('countTxt').textContent = '搜到 ' + hits.length + ' 条';
+      }
+    } catch (e) {
+      showState('errBox');
+    } finally {
+      busy = false;
+    }
+  }
+  function resetQuery() {
+    if (isFlowTab()) { loadFlowTemplates(); return; }
+    state.page = 1;
+    state.rows = [];
+    if (state.kw) searchAll();
+    else loadList(false);
+  }
+
+  // 与 OA 手机端 index.js 保持一致：接口白名单外但移动端可发起的补充流程
+  var EXTRA_TEMPLATES = [
+    {tempID:'487760b447ea4ef5bac7ab2da4025e74',tempName:'支付审批单',typeName:'常用流程'},
+    {tempID:'ad0e016a2a474519837bc30d45c27e39',tempName:'借款申请单',typeName:'常用流程'},
+    {tempID:'14e857da53284c2081ca801a1fcbe703',tempName:'开票通知单',typeName:'常用流程'},
+    {tempID:'f790e7c26592410c92693c9bead3bea9',tempName:'后勤办公用品采购申请',typeName:'常用流程'},
+    {tempID:'901ffcc71e274b238b648cebe345cf7e',tempName:'用油审批单',typeName:'行政办公类'},
+    {tempID:'4e33965020f84f3d9510e5abc6673d7d',tempName:'用车申请',typeName:'行政办公类'},
+    {tempID:'0d2c86dce3034fa7ba522af9c8d8c5f5',tempName:'销售出库单',typeName:'其它类别'},
+    {tempID:'7ffa1bba662a4573b9c7ba5c0a50fe2e',tempName:'产品入库单',typeName:'其它类别'}
+  ];
+
+  function isFlowTab() { return state.status === 'flow'; }
+
+  function showFlowChrome(on) {
+    document.querySelector('.search-row').classList.toggle('hidden', on);
+    document.getElementById('tipBar').classList.toggle('hidden', on);
+    document.getElementById('moreWrap').classList.toggle('hidden', on);
+    document.getElementById('btnOpenForm').classList.toggle('hidden', on);
+    document.querySelector('.head-sub').textContent = on
+      ? '手机端流程 · 审批节点与审批人' : '全公司流程进度 · 发起人 · 当前节点';
+    document.querySelector('.readonly-tag').textContent = on ? '审批流' : '只读查看';
+  }
+
+  function parseSvgNodes(svg) {
+    var out = [], seen = {};
+    if (!svg || typeof svg !== 'string') return out;
+    var re = /<(?:rect|polygon|ellipse)\b([^>]*)>/gi, m;
+    while ((m = re.exec(svg)) !== null) {
+      var attrs = m[1];
+      var did = (attrs.match(/\bappdid\s*=\s*["']([^"']+)["']/i) || [])[1];
+      if (!did || seen[did]) continue;
+      var name = (attrs.match(/\bthisText\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+      var tid = (attrs.match(/\bapptid\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+      var ver = (attrs.match(/\bversion\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+      var order = (attrs.match(/\bAppD_Order\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+      seen[did] = true;
+      out.push({ appdid: did, apptid: tid, version: ver, name: name, order: order });
+    }
+    out.forEach(function (n) {
+      if (!n.name) {
+        var idx = svg.indexOf('appdid="' + n.appdid + '"');
+        var tail = idx >= 0 ? svg.substring(idx, idx + 600) : '';
+        var tm = tail.match(/<text[^>]*>([^<]+)<\/text>/i);
+        if (tm) n.name = tm[1].trim();
+      }
+    });
+    var allOrdered = out.length && out.every(function (n) { return /^\d+$/.test(n.order); });
+    if (allOrdered) out.sort(function (a, b) { return Number(a.order) - Number(b.order); });
+    return out;
+  }
+
+  function renderFlowNodes(nodes, tempId) {
+    var body = document.getElementById('sheetBody');
+    var html = '';
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var people = n.people || '';
+      html += '<div class="flow-node"><div class="flow-node-title">'
+        + '<span class="flow-node-idx">' + (i + 1) + '</span>' + h(n.name || '审批节点') + '</div>'
+        + (people ? '<div class="flow-node-body">' + h(people.replace(/\r/g, '')) + '</div>'
+          : '<div class="flow-node-role">未配置具体审批人</div>')
+        + '</div>';
+    }
+    body.innerHTML = html || '<div class="state-box"><div class="state-title">暂无审批节点</div></div>';
+  }
+
+  async function enrichExecutors(nodes, tempId) {
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      try {
+        var er = await api('api/WorkFlow/GetFlowElementExecutor', JSON.stringify({
+          appDId: n.appdid, appTId: n.apptid || tempId, version: n.version || ''
+        }));
+        var txt = er && er.raw ? er.raw : (typeof er === 'string' ? er : '');
+        if (!txt && er && er.nodeInfo) txt = er.nodeInfo;
+        if (!txt && er && Array.isArray(er.flowUser)) {
+          txt = er.flowUser.map(function (u) { return u.userName || ''; }).join('\n');
+        }
+        n.people = txt || '';
+      } catch (e) { n.people = ''; }
+    }
+    return nodes;
+  }
+
+  async function loadFlowFromDb(tempId) {
+    var sql = "select AppD_ID,AppD_Name,AppD_Order,Version from JHOA_Approve_Temp_Dispose "
+      + "where AppT_ID='" + esc(tempId) + "' and Del_Flag=0 and AppD_Type=1 order by AppD_Order";
+    var rows = parseRows(await api('api/Model/SelectSqlH5', JSON.stringify(sql))) || [];
+    var nodes = rows.map(function (r) {
+      return { appdid: String(r.AppD_ID), apptid: tempId, version: r.Version || '',
+        name: r.AppD_Name || '', order: r.AppD_Order || '', people: '' };
+    });
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var pSql = "select u.UserName from JHOA_Approve_Temp_Dispose_Attribute_Content a "
+        + "inner join Users u on u.UserID=a.AppDACO_Values "
+        + "where a.AppT_ID='" + esc(tempId) + "' and a.AppD_ID=" + Number(n.appdid)
+        + " and a.AppDA_Type=6 and a.AppDACO_Type='Goto_Register' and a.Del_Flag=0";
+      try {
+        var pr = parseRows(await api('api/Model/SelectSqlH5', JSON.stringify(pSql))) || [];
+        var names = [];
+        pr.forEach(function (x) {
+          var nm = String(x.UserName || '').trim();
+          if (nm && names.indexOf(nm) < 0) names.push(nm);
+        });
+        n.people = names.length ? ('审批人：' + names.join('、')) : '';
+      } catch (e) {}
+    }
+    return nodes;
+  }
+
+  async function openFlowChart(tempId, tempName) {
+    if (!tempId) return;
+    var body = document.getElementById('sheetBody');
+    document.querySelector('#sheet .sheet-head .t').textContent = '审批流 · ' + tempName;
+    body.innerHTML = '<div class="loading">正在加载审批流…</div>';
+    document.getElementById('mask').classList.add('show');
+    document.getElementById('sheet').classList.add('show');
+    try {
+      var res = await api('api/WorkFlow/GetFlowSvgNodeStr', JSON.stringify({
+        IsNotLookAllData: '1', App_ID: '', appTID: tempId
+      }));
+      var svg = res && res.raw ? res.raw : (typeof res === 'string' ? res : '');
+      var nodes = parseSvgNodes(svg);
+      if (!nodes.length && res && res.flowXml) nodes = parseSvgNodes(res.flowXml);
+      if (!nodes.length) {
+        body.innerHTML = '<div class="loading">正在解析审批节点…</div>';
+        nodes = await loadFlowFromDb(tempId);
+      } else {
+        body.innerHTML = '<div class="loading">正在加载审批人…</div>';
+        await enrichExecutors(nodes, tempId);
+      }
+      renderFlowNodes(nodes, tempId);
+    } catch (e) {
+      body.innerHTML = '<div class="state-box"><div class="state-title">审批流加载失败</div>'
+        + '<div class="state-desc">请检查网络后重新点击该流程</div></div>';
+    }
+  }
+
+  function renderFlowTemplates(list) {
+    var box = document.getElementById('list');
+    box.innerHTML = '';
+    showState(null);
+    document.getElementById('countTxt').textContent = '共 ' + list.length + ' 个流程';
+    list.forEach(function (t) {
+      var id = String(t.tempID || '').trim();
+      var div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = '<div class="card-title"><span>' + h(t.tempName || '未命名流程')
+        + '</span><span class="chev">&#8250;</span></div>'
+        + '<div class="card-meta"><span>类别 <b>' + h(t.typeName || '-') + '</b></span></div>';
+      div.onclick = function () { openFlowChart(id, t.tempName || '流程'); };
+      box.appendChild(div);
+    });
+  }
+
+  async function loadFlowTemplates() {
+    if (!state.hasPower) { showState('noPerm'); return; }
+    if (busy) return;
+    busy = true;
+    showState(null);
+    document.getElementById('list').innerHTML = '<div class="loading">正在加载手机端流程…</div>';
+    document.getElementById('countTxt').textContent = '';
+    try {
+      var list = [];
+      try {
+        var r = await api('api/WorkFlow/GetTemplateListForOAPlus', '');
+        if (r && Array.isArray(r.temList)) list = r.temList.slice();
+      } catch (e) {}
+      var seen = {};
+      list.forEach(function (t) { seen[String(t.tempID || '').toLowerCase()] = true; });
+      EXTRA_TEMPLATES.forEach(function (t) {
+        var k = String(t.tempID).toLowerCase();
+        if (!seen[k]) { list.push(t); seen[k] = true; }
+      });
+      if (!list.length) { showState('errBox'); return; }
+      renderFlowTemplates(list);
+    } catch (e) {
+      showState('errBox');
+    } finally {
+      busy = false;
+    }
+  }
+
+  function openDetail(r) {
+    state.cur = r;
+    var st = statusInfo(r);
+    var body = document.getElementById('sheetBody');
+    body.innerHTML = '<div class="info-card">'
+      + '<div class="info-title">' + h(r.AppO_Title || '（无标题）') + ' <span class="pill ' + st.cls + '">' + st.txt + '</span></div>'
+      + '<div class="info-row"><div class="info-k">发起人</div><div class="info-v">' + h(r.UserName || '-') + '（' + h(r.UserID || '-') + '）</div></div>'
+      + '<div class="info-row"><div class="info-k">发起时间</div><div class="info-v">' + h(fmtTime(r.created_date)) + '</div></div>'
+      + '<div class="info-row"><div class="info-k">当前节点</div><div class="info-v" style="color:#165DFF;font-weight:600">' + h(r.AppD_Name || '-') + '</div></div>'
+      + '<div class="info-row"><div class="info-k">流程类型</div><div class="info-v">' + h(r.Name || '-') + '</div></div>'
+      + '<div class="info-row"><div class="info-k">流程名称</div><div class="info-v">' + h(r.TEM_Name || '-') + '</div></div>'
+      + '<div class="info-row"><div class="info-k">业务编号</div><div class="info-v">' + h(r.AppO_ID || '-') + '</div></div>'
+      + '</div><div class="sec-title">流程办理轨迹</div><div class="timeline" id="tl"><div class="loading">正在加载办理轨迹…</div></div>';
+    document.getElementById('mask').classList.add('show');
+    document.getElementById('sheet').classList.add('show');
+    loadTimeline(r.AppID);
+  }
+
+  async function loadTimeline(appId) {
+    var tl = document.getElementById('tl');
+    if (!tl) return;
+    try {
+      var res = await api('api/WorkFlow/getWFDealtInfo', JSON.stringify(String(appId || '')));
+      var list = (res && res.wfDealtList) || [];
+      if (!list.length) { tl.innerHTML = '<div class="loading">暂无办理记录</div>'; return; }
+      var html = '';
+      list.forEach(function (x) {
+        var done = !!x.appDealTime;
+        var isReturn = String(x.appIdeaFlag == null ? '' : x.appIdeaFlag) === '5';
+        html += '<div class="tl-item ' + (done ? 'done' : '') + '"><div class="tl-dot"></div>'
+          + '<div class="tl-name">' + h(x.appDname || '办理节点') + ' · ' + h(x.appDuserName || '-')
+          + (isReturn ? '<span class="tl-return-tag">退回</span>' : '') + '</div>'
+          + (done ? '<div class="tl-time">' + h(fmtTime(x.appDealTime)) + '</div>' : '<div class="tl-time">待办理</div>')
+          + (x.appIcontent ? '<div class="tl-idea">' + h(x.appIcontent) + '</div>' : '')
+          + '</div>';
+      });
+      tl.innerHTML = html;
+    } catch (e) {
+      tl.innerHTML = '<div class="loading">办理轨迹暂不可用</div>';
+    }
+  }
+
+  function closeSheet() {
+    document.getElementById('mask').classList.remove('show');
+    document.getElementById('sheet').classList.remove('show');
+    document.querySelector('#sheet .sheet-head .t').textContent = '流程详情';
+  }
+
+  // 筛选面板：跨度最多 7 天（含起止日），结束不超过今天
+  var noteEl = document.getElementById('filterNote');
+  function syncQuick() {
+    var d = dayDiff(state.from, state.to) + 1;
+    document.querySelectorAll('.quick').forEach(function (b) {
+      var q = Number(b.getAttribute('data-q'));
+      b.classList.toggle('on', d === q && state.to === TODAY && state.from === addDays(TODAY, -(q - 1)));
+    });
+  }
+  function syncFilterInputs(warn) {
+    document.getElementById('dateFrom').value = state.from;
+    document.getElementById('dateTo').value = state.to;
+    syncQuick();
+    noteEl.innerHTML = warn ? '<span class="filter-warn">' + h(warn) + '</span>'
+      : '单次最多查询 7 天（含起止日）；如需查看更早流程，可将起止日期整体前移。';
+  }
+  function openFilter() {
+    syncFilterInputs();
+    document.getElementById('filterMask').classList.add('show');
+    document.getElementById('filterSheet').classList.add('show');
+    document.getElementById('btnFilter').classList.add('active');
+  }
+  function closeFilter() {
+    document.getElementById('filterMask').classList.remove('show');
+    document.getElementById('filterSheet').classList.remove('show');
+    document.getElementById('btnFilter').classList.remove('active');
+  }
+  document.getElementById('dateFrom').onchange = function () {
+    var v = this.value;
+    if (!v) return;
+    if (v > TODAY) v = TODAY;
+    var maxTo = addDays(v, 6);
+    if (maxTo > TODAY) maxTo = TODAY;
+    var warn = '';
+    if (state.to > maxTo) {
+      state.to = maxTo;
+      warn = '单次最多查询 7 天，结束日期已自动调整为 ' + maxTo + '；查看更早流程请继续前移开始日期。';
+    }
+    state.from = v;
+    syncFilterInputs(warn);
+  };
+  document.getElementById('dateTo').onchange = function () {
+    var v = this.value;
+    if (!v) return;
+    var warn = '';
+    if (v > TODAY) {
+      v = TODAY;
+      warn = '结束日期不能晚于今天，已自动调整为今天。';
+    }
+    var minFrom = addDays(v, -6);
+    if (state.from < minFrom) {
+      state.from = minFrom;
+      warn = '单次最多查询 7 天，开始日期已自动调整为 ' + minFrom + '；查看更早流程请继续前移结束日期。';
+    }
+    state.to = v;
+    syncFilterInputs(warn);
+  };
+  document.querySelectorAll('.quick').forEach(function (b) {
+    b.onclick = function () {
+      var q = Number(b.getAttribute('data-q'));
+      state.to = TODAY;
+      state.from = addDays(TODAY, -(q - 1));
+      syncFilterInputs();
+    };
+  });
+  document.getElementById('btnFilter').onclick = openFilter;
+  document.getElementById('btnCloseFilter').onclick = closeFilter;
+  document.getElementById('filterMask').onclick = closeFilter;
+  document.getElementById('btnResetFilter').onclick = function () {
+    state.to = TODAY;
+    state.from = addDays(TODAY, -6);
+    syncFilterInputs();
+    closeFilter();
+    resetQuery();
+  };
+  document.getElementById('btnApplyFilter').onclick = function () {
+    closeFilter();
+    resetQuery();
+  };
+
+  document.getElementById('mask').onclick = closeSheet;
+  document.getElementById('btnCloseSheet').onclick = closeSheet;
+  document.getElementById('btnCloseFoot').onclick = closeSheet;
+  document.getElementById('btnOpenForm').onclick = function () {
+    var r = state.cur;
+    if (!r || !bridge) return;
+    bridge.openReadOnlyForm(String(r.AppID || ''), String(r.AppO_ID || ''),
+      String(r.AppO_Values || ''), String(r.AppT_ID || ''), String(r.AppO_Title || ''));
+  };
+  document.getElementById('btnSearch').onclick = function () {
+    state.kw = document.getElementById('kw').value.trim();
+    resetQuery();
+  };
+  document.getElementById('btnClear').onclick = function () {
+    document.getElementById('kw').value = '';
+    state.kw = '';
+    resetQuery();
+  };
+  document.getElementById('kw').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('btnSearch').click();
+  });
+  document.querySelectorAll('.filter-item').forEach(function (el) {
+    el.onclick = function () {
+      document.querySelectorAll('.filter-item').forEach(function (x) { x.classList.remove('on'); });
+      el.classList.add('on');
+      state.status = el.getAttribute('data-st');
+      showFlowChrome(isFlowTab());
+      resetQuery();
+    };
+  });
+  document.getElementById('btnMore').onclick = function () {
+    if (busy || this.disabled) return;
+    var isRetry = this.classList.contains('retry');
+    if (!isRetry) state.page++;
+    loadList(true);
+  };
+  document.getElementById('btnRecheck').onclick = function () { init(); };
+  document.getElementById('btnRetryLoad').onclick = function () { init(); };
+
+  async function init() {
+    showState(null);
+    document.getElementById('list').innerHTML = '<div class="loading">正在校验流程监控权限…</div>';
+    try {
+      var ok = await ensurePermission();
+      if (!ok) { showState('noPerm'); return; }
+      state.page = 1;
+      if (isFlowTab()) await loadFlowTemplates();
+      else await loadList(false);
+    } catch (e) {
+      showState('errBox');
+    }
+  }
+  showFlowChrome(isFlowTab());
+  syncFilterInputs();
+  updateRangeText();
+  init();
+})();
+</script>
+</body>
+</html>

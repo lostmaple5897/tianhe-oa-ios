@@ -1,0 +1,38 @@
+name: Build TianheOA iOS IPA (Free / No Apple Account)
+
+# 完全免费：无需 Apple 开发者账号、无需证书、无需描述文件。
+# 产出 ad-hoc 签名的 IPA，下载后在 Windows/Mac 上用 Sideloadly / AltStore
+# 配合自己的免费 Apple ID 重签并安装到 iPhone（7 天有效期，可反复刷新）。
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Archive with ad-hoc signing
+        run: |
+          xcodebuild -project TianheOAIOS.xcodeproj -scheme TianheOAIOS \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/TianheOAIOS.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+
+      - name: Pack IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/TianheOAIOS.xcarchive/Products/Applications/TianheOAIOS.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$RUNNER_TEMP/TianheOAIOS-unsigned.ipa" Payload
+          ls -lh "$RUNNER_TEMP/TianheOAIOS-unsigned.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TianheOAIOS-1.0.2-free
+          path: ${{ runner.temp }}/TianheOAIOS-unsigned.ipa
