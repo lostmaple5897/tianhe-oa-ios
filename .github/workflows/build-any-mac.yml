@@ -1,0 +1,59 @@
+name: Build TianheOA iOS IPA (Any Mac Runner)
+
+# 同时向多个 macOS 运行器池发起尝试，任一池有空闲机器即可产出 IPA。
+# 并每 2 小时错峰自动重试，无需反复手动点击。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */2 * * *'
+
+concurrency:
+  group: tianhe-oa-ios-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-26-intel
+          - macos-15-intel
+          - macos-26
+          - macos-15
+          - macos-latest
+          - xcode-27
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Archive with ad-hoc signing
+        run: |
+          xcodebuild -project TianheOAIOS.xcodeproj -scheme TianheOAIOS \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/TianheOAIOS.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+
+      - name: Pack IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/TianheOAIOS.xcarchive/Products/Applications/TianheOAIOS.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$RUNNER_TEMP/TianheOAIOS-unsigned.ipa" Payload
+          ls -lh "$RUNNER_TEMP/TianheOAIOS-unsigned.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TianheOAIOS-1.0.2-${{ matrix.runner }}
+          path: ${{ runner.temp }}/TianheOAIOS-unsigned.ipa
+          if-no-files-found: error
