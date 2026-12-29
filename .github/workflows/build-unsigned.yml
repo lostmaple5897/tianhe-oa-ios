@@ -14,20 +14,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Archive with ad-hoc signing
+      - name: Archive without Xcode signing
         run: |
           xcodebuild -project TianheOAIOS.xcodeproj -scheme TianheOAIOS \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/TianheOAIOS.xcarchive" \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             archive
 
-      - name: Pack IPA
+      - name: Ad-hoc sign and pack IPA
         run: |
+          APP="$RUNNER_TEMP/TianheOAIOS.xcarchive/Products/Applications/TianheOAIOS.app"
+          codesign --force --deep --sign - "$APP"
+          codesign -dv --verbose=2 "$APP" 2>&1 | head -20
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
-          cp -R "$RUNNER_TEMP/TianheOAIOS.xcarchive/Products/Applications/TianheOAIOS.app" "$RUNNER_TEMP/ipa/Payload/"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
           cd "$RUNNER_TEMP/ipa"
           zip -qry "$RUNNER_TEMP/TianheOAIOS-unsigned.ipa" Payload
           ls -lh "$RUNNER_TEMP/TianheOAIOS-unsigned.ipa"
